@@ -4,9 +4,9 @@ from pathlib import Path
 import bleach
 import markdown
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
 from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,6 +18,19 @@ from .seeds import load_bb
 
 def owned(request, pk):
     return get_object_or_404(Entry, pk=pk, owner=request.user)
+
+
+@login_required
+def profile(request):
+    form = PasswordChangeForm(request.user, request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        user = form.save()
+        update_session_auth_hash(request, user)
+        messages.success(request, "Senha alterada com sucesso.")
+        return redirect("profile")
+    return render(request, "profile.html", {"form": form})
+
+
 def signup(request):
     form = UserCreationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():

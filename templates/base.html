@@ -1,3 +1,45 @@
-{% load static %}<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ConcursoCaderno · Seu espaço de estudo</title><link rel="stylesheet" href="{% static 'app.css' %}"></head><body>
-<aside><a class="brand" href="/">▤ ConcursoCaderno</a><p>UM ASSUNTO DE CADA VEZ</p><nav><a href="/">Minha biblioteca</a>{% if user.is_authenticated %}<a href="/novo/">+ Novo concurso</a><a href="/contas/password_change/">Alterar senha</a><form action="/contas/logout/" method="post">{% csrf_token %}<button class="ghost">Sair · {{ user.username }}</button></form>{% endif %}</nav><footer>Seu conhecimento, organizado.<br>Desenvolvido por Romário Silva</footer></aside>
-<main>{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main></body></html>
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ConcursoCaderno · Seu espaço de estudo</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <link rel="stylesheet" href="{% static 'navigation.css' %}">
+</head>
+<body>
+  <aside>
+    <a class="brand" href="{% url 'library' %}">▤ ConcursoCaderno</a>
+    <p>UM ASSUNTO DE CADA VEZ</p>
+    <nav aria-label="Menu principal">
+      {% if user.is_authenticated %}
+        <details class="library-menu">
+          <summary>Minha biblioteca</summary>
+          <div class="library-links">
+            <a href="{% url 'library' %}">Ver biblioteca completa</a>
+            {% for contest in navigation_contests %}
+              <a href="{% url 'detail' contest.pk %}">{{ contest.title }}</a>
+            {% empty %}
+              <span class="menu-empty">Nenhum concurso criado.</span>
+            {% endfor %}
+            <a class="new-contest" href="{% url 'create' %}">+ Novo concurso</a>
+          </div>
+        </details>
+        <a href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}aria-current="page"{% endif %}>Perfil</a>
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}<button class="ghost" type="submit">Sair</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Entrar</a>
+        <a href="{% url 'signup' %}">Criar minha conta</a>
+      {% endif %}
+    </nav>
+    <footer>Seu conhecimento, organizado.<br>Desenvolvido por Romário Silva</footer>
+  </aside>
+  <main>
+    {% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
