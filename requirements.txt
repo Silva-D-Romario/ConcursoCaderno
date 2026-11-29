@@ -1,0 +1,4 @@
+Django>=5.2.8,<5.3
+Markdown>=3.7,<4
+bleach>=6.2,<7
+

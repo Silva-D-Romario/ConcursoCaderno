@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<span class="eyebrow">BEM-VINDO AO SEU ESPAÇO</span><h1>Estudar é construir.</h1><p class="lead">Entre para continuar seus resumos.</p><form class="editor" method="post">{% csrf_token %}{{ form.as_p }}<button>Entrar</button></form><p><a href="{% url 'signup' %}">Criar minha conta</a></p>{% endblock %}
