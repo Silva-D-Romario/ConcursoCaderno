@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}<nav class="breadcrumbs"><a href="/">Biblioteca</a>{% for ancestor in ancestors %} / <a href="{% url 'detail' ancestor.pk %}">{{ ancestor.title }}</a>{% endfor %}</nav>
+<span class="eyebrow">{{ item.get_kind_display }} {% if item.reviewed %}· REVISADO{% endif %}</span><h1>{{ item.title }}</h1>
+<div class="actions"><a class="button" href="{% url 'edit' item.pk %}">Editar</a><a href="{% url 'export' item.pk %}">Exportar {% if item.kind == 'note' %}.md{% else %}.zip{% endif %}</a><a class="danger" href="{% url 'delete' item.pk %}">Excluir</a></div>
+{% if item.kind == 'contest' %}<a class="button secondary" href="/novo/?parent={{ item.pk }}&kind=subject">+ Disciplina</a>{% endif %}
+{% if item.kind == 'subject' or item.kind == 'folder' %}<div class="actions"><a class="button secondary" href="/novo/?parent={{ item.pk }}&kind=folder">+ Pasta</a><a class="button" href="/novo/?parent={{ item.pk }}&kind=note">+ Resumo</a><a href="{% url 'import' item.pk %}">Importar .md</a></div>{% endif %}
+{% if item.body %}<article class="markdown">{{ html|safe }}</article>{% endif %}
+{% if item.kind != 'note' %}<div class="cards">{% for entry in children %}<a class="card" href="{% url 'detail' entry.pk %}"><span class="eyebrow">{{ entry.get_kind_display }}</span><h3>{{ entry.title }}</h3><p>{% if entry.reviewed %}Revisado ✓{% else %}Abrir →{% endif %}</p></a>{% empty %}<p class="notice">Ainda não há conteúdos aqui. Crie uma pasta ou um resumo para começar.</p>{% endfor %}</div>{% endif %}
+<p class="muted">Atualizado em {{ item.updated_at|date:"d/m/Y H:i" }}</p>{% endblock %}

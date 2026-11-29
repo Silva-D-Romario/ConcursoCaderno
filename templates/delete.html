@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Excluir {{ item.title }}?</h1><p>Este item e todos os conteúdos dentro dele serão removidos. Exporte uma cópia antes, se desejar.</p><form method="post">{% csrf_token %}<button class="danger">Confirmar exclusão</button> <a href="{% url 'detail' item.pk %}">Cancelar</a></form>{% endblock %}
