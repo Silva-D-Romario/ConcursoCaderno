@@ -26,6 +26,59 @@ class LibraryTests(TestCase):
     def test_requires_login(self):
         self.client.logout()
         self.assertEqual(self.client.get("/").status_code, 302)
+
+    def test_navigation_lists_only_owned_contests_on_every_page(self):
+        Entry.objects.create(owner=self.other, kind="contest", title="Concurso secreto")
+        for path in ["/", "/perfil/", f"/item/{self.note.pk}/", "/contas/password_change/"]:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertContains(response, f'href="/item/{self.contest.pk}/"')
+                self.assertNotContains(response, "Concurso secreto")
+                self.assertContains(response, "<summary>Minha biblioteca</summary>")
+                self.assertContains(response, "+ Novo concurso")
+                self.assertContains(response, 'type="submit">Sair</button>')
+                self.assertNotContains(response, "Sair ·")
+
+    def test_anonymous_navigation_and_profile(self):
+        self.client.logout()
+        self.assertRedirects(self.client.get("/perfil/"), "/contas/login/?next=/perfil/")
+        response = self.client.get("/contas/login/")
+        self.assertNotContains(response, f'href="/item/{self.contest.pk}/"')
+        self.assertNotContains(response, "<summary>Minha biblioteca</summary>")
+
+    def test_profile_changes_password_and_keeps_session(self):
+        response = self.client.post("/perfil/", {
+            "old_password": "SenhaTeste123!", "new_password1": "NovaSenha987!",
+            "new_password2": "NovaSenha987!",
+        }, follow=True)
+        self.assertContains(response, "Senha alterada com sucesso.")
+        self.user.refresh_from_db()
+        self.other.refresh_from_db()
+        self.assertTrue(self.user.check_password("NovaSenha987!"))
+        self.assertTrue(self.other.check_password("SenhaTeste123!"))
+        self.assertEqual(self.client.get("/").status_code, 200)
+
+    def test_profile_rejects_invalid_passwords(self):
+        for old, new, confirm in [
+            ("incorreta", "NovaSenha987!", "NovaSenha987!"),
+            ("SenhaTeste123!", "NovaSenha987!", "Diferente123!"),
+            ("SenhaTeste123!", "123", "123"),
+        ]:
+            with self.subTest(old=old, new=new):
+                response = self.client.post("/perfil/", {
+                    "old_password": old, "new_password1": new, "new_password2": confirm,
+                })
+                self.assertTrue(response.context["form"].errors)
+                self.user.refresh_from_db()
+                self.assertTrue(self.user.check_password("SenhaTeste123!"))
+
+    def test_profile_requires_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post("/perfil/", {
+            "old_password": "SenhaTeste123!", "new_password1": "NovaSenha987!",
+            "new_password2": "NovaSenha987!",
+        }).status_code, 403)
     def test_create_edit_review(self):
         response = self.client.post(f"/novo/?parent={self.subject.pk}&kind=note", {"title": "Tuplas", "body": "Imutáveis"})
         self.assertEqual(response.status_code, 302)
