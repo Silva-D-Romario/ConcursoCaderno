@@ -21,6 +21,8 @@ Abra http://127.0.0.1:8001 e clique em **Criar minha conta**. Cada conta começa
 5. Marque os resumos revisados e busque por título ou texto.
 6. Exporte um resumo em `.md` ou uma árvore inteira em ZIP.
 
+No menu, **Minha biblioteca** abre a lista dos seus concursos e a opção **+ Novo concurso**. A tela **Perfil** reúne os dados da conta e a troca de senha, que exige a senha atual e mantém sua sessão conectada. **Sair** encerra a sessão.
+
 O conteúdo Markdown é guardado como texto no SQLite: o arquivo .md é produzido ao exportar. Pastas são registros hierárquicos no banco. Exportar não altera o original.
 
 ## Privacidade e dados
@@ -43,7 +45,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
-Testes cobrem isolamento, CRUD, CSRF, sanitização de HTML, importação/exportação e estrutura do edital.
+Testes cobrem isolamento (inclusive no menu), CRUD, CSRF, troca de senha e preservação da sessão, sanitização de HTML, importação/exportação e estrutura do edital.
 
 ## Etapas
 1. **Entregue:** autenticação, biblioteca hierárquica, editor/leitor Markdown, pesquisa, revisão, importação/exportação, SQLite, testes e CI.

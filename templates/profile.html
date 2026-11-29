@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<span class="eyebrow">SUA CONTA</span>
+<h1>Perfil</h1>
+<p class="lead">Gerencie a senha de acesso ao seu caderno.</p>
+<div class="profile-layout">
+  <section class="card profile-info" aria-labelledby="account-title">
+    <h2 id="account-title">Dados da conta</h2>
+    <dl>
+      <dt>Usuário</dt><dd>{{ user.username }}</dd>
+      {% if user.get_full_name %}<dt>Nome</dt><dd>{{ user.get_full_name }}</dd>{% endif %}
+      {% if user.email %}<dt>E-mail</dt><dd>{{ user.email }}</dd>{% endif %}
+      <dt>Conta criada em</dt><dd>{{ user.date_joined|date:"d/m/Y" }}</dd>
+    </dl>
+    <a href="{% url 'library' %}">Voltar à biblioteca →</a>
+  </section>
+  <section class="editor" aria-labelledby="password-title">
+    <h2 id="password-title">Alterar senha</h2>
+    <p class="muted">Informe sua senha atual e confirme a nova senha.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Salvar nova senha</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
